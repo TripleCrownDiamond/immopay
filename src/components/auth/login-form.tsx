@@ -94,6 +94,6 @@ export function LoginForm({tenant=false}: {tenant?: boolean}) {
     <Link href="/mot-de-passe-oublie" className="block text-right text-sm font-semibold text-brand-blue">Mot de passe oublié ?</Link>
     {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
     {profileMissing && !tenant && <div className="grid gap-2 text-sm font-semibold text-brand-blue"><Link href="/signup">Terminer mon espace propriétaire</Link><Link href="/signup/agence">Terminer l’inscription de mon agence</Link></div>}
-    <button disabled={pending} className="w-full rounded-xl bg-indigo-600 p-3.5 font-semibold text-white disabled:opacity-60">{pending ? "Connexion…" : "Se connecter"}</button>
+    <button disabled={pending} className="w-full rounded-xl bg-brand-blue p-3.5 font-semibold text-white disabled:opacity-60">{pending ? "Connexion…" : "Se connecter"}</button>
   </form>;
 }

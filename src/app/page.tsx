@@ -31,7 +31,7 @@ const Tile=({icon:I,size="md"}:{icon:typeof Bell;size?:"md"|"lg"})=><span classN
 export default function Landing(){return <main className="min-h-screen overflow-x-hidden bg-white text-brand-ink">
   {/* Header */}
   <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
-    <Link href="/" className="inline-flex"><img src="/brand/immopay-logo.png" alt="ImmoPay" className="h-9 w-auto sm:h-10"/></Link>
+    <Link href="/" className="inline-flex"><img src="/brand/immopay-logo.png" alt="ImmoPay" className="h-7 w-auto sm:h-8"/></Link>
     <nav className="hidden gap-8 text-sm font-medium text-slate-600 lg:flex"><a href="#avantages" className="hover:text-brand-blue">Avantages</a><a href="#agences" className="hover:text-brand-blue">Agences</a><a href="#locataires" className="hover:text-brand-blue">Locataires</a><a href="#pricing" className="hover:text-brand-blue">Tarifs</a><a href="#faq" className="hover:text-brand-blue">FAQ</a></nav>
     <div className="flex items-center gap-2 sm:gap-3"><Link href="/login" className="hidden rounded-xl border border-brand-line bg-white px-4 py-2.5 text-sm font-semibold sm:block">Se connecter</Link><Link href="/signup" className="rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-200 hover:bg-brand-deep">Commencer gratuitement</Link></div>
   </header>

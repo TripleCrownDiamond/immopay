@@ -1,0 +1,95 @@
+import type {Pool, PoolClient} from "pg";
+import {requireOrganization} from "../db/access";
+import {getPool} from "../db/pool";
+import {generateRentDues} from "../rent/generate-dues";
+import {AdminError, integer, isoDate, uuid} from "./errors";
+
+const DAY = 86_400_000;
+
+/** Status of a due from its amounts and date. "due" covers the 10 days before the due date. */
+export function dueStatus(expected: number, paid: number, dueOn: string, today = new Date().toISOString().slice(0, 10)) {
+  if (paid >= expected) return "paid";
+  if (paid > 0) return "partial";
+  if (dueOn < today) return "overdue";
+  return Date.parse(dueOn) - Date.parse(today) <= 10 * DAY ? "due" : "upcoming";
+}
+
+async function insertDues(client: PoolClient, organizationId: string, lease: {id: string; rent: number; dueDay: number; startsOn: string; endsOn: string | null}, horizonMonths: number) {
+  const dues = generateRentDues({id: lease.id, rentAmount: lease.rent, recurringCharges: 0, frequency: "monthly", dueDay: lease.dueDay, startsOn: lease.startsOn, endsOn: lease.endsOn ?? undefined}, horizonMonths);
+  const r = await client.query(`INSERT INTO rent_dues(organization_id,lease_id,period_start,period_end,due_on,amount_expected,amount_paid,status)
+    SELECT $1,$2,s,e,d,a,0,st FROM unnest($3::date[],$4::date[],$5::date[],$6::bigint[],$7::text[]) AS x(s,e,d,a,st)
+    ON CONFLICT (lease_id,period_start,period_end) DO NOTHING`,
+    [organizationId, lease.id, dues.map(d => d.periodStart), dues.map(d => d.periodEnd), dues.map(d => d.dueOn),
+      dues.map(d => d.amountExpected), dues.map(d => dueStatus(d.amountExpected, 0, d.dueOn))]);
+  return r.rowCount ?? 0;
+}
+
+export async function createLease(userId: string, input: Record<string, unknown>, db: Pool = getPool()) {
+  const unitId = uuid(input.unitId);
+  const tenantId = uuid(input.tenantId);
+  const rent = integer(input.rentAmount, 1000, 100_000_000);
+  const dueDay = integer(input.dueDay ?? 5, 1, 28);
+  const deposit = integer(input.depositAmount ?? 0, 0, 1_000_000_000);
+  const startsOn = isoDate(input.startsOn);
+  const endsOn = input.endsOn ? isoDate(input.endsOn) : null;
+  if (endsOn && endsOn <= startsOn) throw new AdminError("INVALID_INPUT");
+  const membership = await requireOrganization(userId, undefined, db);
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    const unit = await client.query("SELECT id FROM units WHERE id=$1 AND organization_id=$2 FOR UPDATE", [unitId, membership.organizationId]);
+    const tenant = await client.query("SELECT id FROM tenants WHERE id=$1 AND organization_id=$2", [tenantId, membership.organizationId]);
+    if (!unit.rows[0] || !tenant.rows[0]) throw new AdminError("NOT_FOUND");
+    const active = await client.query("SELECT 1 FROM leases WHERE unit_id=$1 AND active", [unitId]);
+    if (active.rows[0]) throw new AdminError("UNIT_OCCUPIED");
+    const lease = await client.query(`INSERT INTO leases(organization_id,unit_id,tenant_id,rent_amount,starts_on,ends_on,due_day,deposit_amount)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`, [membership.organizationId, unitId, tenantId, rent, startsOn, endsOn, dueDay, deposit]);
+    const id = lease.rows[0].id as string;
+    // Dues from the start date up to 12 months ahead of today, so past months can be recorded too.
+    const months = Math.max(12, Math.ceil((Date.now() - Date.parse(startsOn)) / (30 * DAY)) + 12);
+    const dues = await insertDues(client, membership.organizationId, {id, rent, dueDay, startsOn, endsOn}, months);
+    await client.query("UPDATE units SET status='occupied' WHERE id=$1 AND organization_id=$2", [unitId, membership.organizationId]);
+    await client.query("COMMIT");
+    return {id, dues};
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/** Ends a lease: future unpaid dues are cancelled and the unit becomes vacant. */
+export async function endLease(userId: string, leaseId: string, input: Record<string, unknown>, db: Pool = getPool()) {
+  const id = uuid(leaseId);
+  const endsOn = isoDate(input.endsOn);
+  const membership = await requireOrganization(userId, undefined, db);
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    const lease = await client.query(`UPDATE leases SET active=false, ends_on=$3 WHERE id=$1 AND organization_id=$2 AND active RETURNING unit_id`,
+      [id, membership.organizationId, endsOn]);
+    if (!lease.rows[0]) throw new AdminError("NOT_FOUND");
+    await client.query(`UPDATE rent_dues SET status='cancelled' WHERE lease_id=$1 AND organization_id=$2 AND period_start>$3 AND amount_paid=0`,
+      [id, membership.organizationId, endsOn]);
+    await client.query("UPDATE units SET status='vacant' WHERE id=$1 AND organization_id=$2", [lease.rows[0].unit_id, membership.organizationId]);
+    await client.query("COMMIT");
+    return {id};
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/** Recomputes statuses of open dues (overdue as dates pass). Cheap enough to run on page load. */
+export async function refreshDueStatuses(organizationId: string, db: Pick<Pool, "query"> = getPool()) {
+  await db.query(`UPDATE rent_dues SET status = CASE
+      WHEN amount_paid>=amount_expected THEN 'paid'
+      WHEN amount_paid>0 THEN 'partial'
+      WHEN due_on<CURRENT_DATE THEN 'overdue'
+      WHEN due_on<=CURRENT_DATE+10 THEN 'due'
+      ELSE 'upcoming' END
+    WHERE organization_id=$1 AND status NOT IN ('paid','cancelled')`, [organizationId]);
+}

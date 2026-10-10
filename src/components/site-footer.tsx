@@ -11,7 +11,7 @@ export function SiteFooter(){
   return <footer className="bg-brand-ink text-slate-300">
     <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)] lg:px-8">
       <div>
-        <img src="/brand/immopay-logo-white.png" alt="ImmoPay" className="h-9 w-auto"/>
+        <img src="/brand/immopay-logo-white.png" alt="ImmoPay" className="h-7 w-auto"/>
         <p className="mt-4 max-w-xs text-sm leading-6 text-slate-400">Vos loyers. Automatiquement. Rappels, paiements et quittances vérifiables pour propriétaires et locataires.</p>
       </div>
       {columns.map(([title,links])=><nav key={title} aria-label={title}>

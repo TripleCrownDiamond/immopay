@@ -58,6 +58,6 @@ export function AgencySignupForm() {
     {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
     {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</p>}
     {(notice || accountCreated && error) && <Link href="/login" className="text-sm font-semibold text-brand-blue">Se connecter</Link>}
-    <button disabled={pending} className="rounded-xl bg-indigo-600 p-3.5 font-semibold text-white disabled:opacity-60">{pending?"Création…":accountCreated?"Terminer la création":"Créer mon agence"}</button>
+    <button disabled={pending} className="rounded-xl bg-brand-blue p-3.5 font-semibold text-white disabled:opacity-60">{pending?"Création…":accountCreated?"Terminer la création":"Créer mon agence"}</button>
   </form>;
 }

@@ -1,4 +1,17 @@
 export const dynamic = "force-dynamic";
+import {Plus, Users} from "lucide-react";
 import {AppShell} from "@/components/app-shell";
+import {PaymentForm} from "@/components/admin/payment-forms";
+import {ActionLink, EmptyState, PageHeader} from "@/components/admin/ui";
+import {listTenantBalances} from "@/lib/admin/payments";
 import {requireOwnerPage} from "@/lib/auth/page-access";
-export default async function Page(){await requireOwnerPage();return <AppShell><h1 className="text-3xl font-bold">Enregistrer un paiement</h1><p className="mt-7 rounded-2xl bg-white p-6 text-slate-500">Cette fonction sera disponible prochainement. Aucune modification n’est enregistrée ici pour le moment.</p></AppShell>}
+
+export default async function Page({searchParams}: {searchParams: Promise<{tenant?: string}>}) {
+  const userId = await requireOwnerPage();
+  const [tenants, {tenant}] = await Promise.all([listTenantBalances(userId), searchParams]);
+  const withDues = tenants.filter(t => t.total > 0);
+  return <AppShell><PageHeader title="Enregistrer un paiement" description="Pour un loyer reçu hors ImmoPay : virement, dépôt en banque, espèces, chèque ou Mobile Money direct."/>
+    {withDues.length ? <PaymentForm tenants={withDues} tenantId={tenant}/>
+      : <EmptyState icon={Users} title="Aucune échéance à encaisser" text="Les paiements se rattachent aux échéances d’un bail. Créez un bail pour votre locataire, puis revenez ici." action={<ActionLink href="/leases/new" icon={Plus} primary>Créer un bail</ActionLink>}/>}
+  </AppShell>;
+}
