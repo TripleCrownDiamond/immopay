@@ -1,11 +1,12 @@
-import {auth} from "@/lib/auth/server";
+import {passwordSession} from "@/lib/auth/server";
 import {listMemberships} from "@/lib/db/access";
 import {getPool} from "@/lib/db/pool";
 
 export async function GET() {
-  const {data} = await auth.getSession();
-  const userId = data?.user?.id;
-  if (!userId) return Response.json({error: "UNAUTHENTICATED"}, {status: 401});
+  const session = await passwordSession();
+  if (!session) return Response.json({error: "UNAUTHENTICATED"}, {status: 401});
+  if (session.factor.state === "needed") return Response.json({secondFactor: true, destination: "/verification"});
+  const userId = session.data.user.id;
   const db = getPool();
   const profile = await db.query("SELECT kind FROM profiles WHERE auth_user_id=$1", [userId]);
   if (!profile.rows[0]) return Response.json({error: "PROFILE_NOT_READY"}, {status: 404});

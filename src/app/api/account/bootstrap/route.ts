@@ -1,9 +1,9 @@
 import {auth} from "@/lib/auth/server";
 import {getPool} from "@/lib/db/pool";
+import {sameOrigin} from "@/lib/onboarding/http";
 
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return Response.json({error: "BAD_ORIGIN"}, {status: 403});
+  if (request.headers.get("origin") && !sameOrigin(request)) return Response.json({error: "BAD_ORIGIN"}, {status: 403});
   const {data} = await auth.getSession();
   const user = data?.user;
   if (!user?.id || !user.email) return Response.json({error: "UNAUTHENTICATED"}, {status: 401});

@@ -15,6 +15,10 @@ export function InvitationAccept({token,kind}:{token:string;kind:"tenant"|"agenc
 
   async function activate(email=accountEmail,created=false) {
     const response=await fetch("/api/invitations/accept",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({token})});
+    if (response.status===401&&!created) {
+      const context=await fetch("/api/account/context",{cache:"no-store"}).then(r=>r.json()).catch(()=>({})) as {secondFactor?:boolean};
+      if (context.secondFactor) {window.location.assign(`/verification?next=${encodeURIComponent(window.location.pathname)}`);return;}
+    }
     if (response.status===401) {if (created) rememberSignupFlash({kind,email,step:"verify_email"});setMode("signin");setNotice(created?`Compte créé pour ${email}. Vérifiez votre email si nécessaire, puis connectez-vous ici pour accepter l’invitation.`:"Reconnectez-vous pour accepter cette invitation.");return;}
     if (!response.ok) {
       const body=await response.json().catch(()=>({})) as {error?:string};

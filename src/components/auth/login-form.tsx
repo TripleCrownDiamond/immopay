@@ -74,7 +74,12 @@ export function LoginForm({tenant=false}: {tenant?: boolean}) {
         } catch {}
       }
       if (!response.ok) {setProfileMissing(response.status===404);setError(response.status === 404 || response.status === 403 ? "Ce compte n’a pas encore d’espace configuré." : "Connexion temporairement indisponible. Réessayez."); return; }
-      const context = await response.json() as {role: string; destination: string};
+      const context = await response.json() as {role: string; destination: string; secondFactor?: boolean};
+      if (context.secondFactor) {
+        const query = new URLSearchParams(window.location.search), next = query.get("next") ?? query.get("callbackURL");
+        window.location.assign(next ? `/verification?next=${encodeURIComponent(next)}` : "/verification");
+        return;
+      }
       if (tenant && context.role !== "tenant") { setError("Ce compte ne possède pas d’espace locataire."); return; }
       const params = new URLSearchParams(window.location.search);
       const next = safeDestination(params.get("next") ?? params.get("callbackURL"), context.role);
