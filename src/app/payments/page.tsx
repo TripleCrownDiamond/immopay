@@ -3,13 +3,16 @@ import {CreditCard, Plus} from "lucide-react";
 import {AppShell} from "@/components/app-shell";
 import {ReviewCard} from "@/components/admin/payment-forms";
 import {ActionLink, EmptyState, PageHeader, StatusBadge, money} from "@/components/admin/ui";
+import {refreshDueStatuses} from "@/lib/admin/leases";
 import {METHOD_LABELS} from "@/lib/admin/methods";
 import {listPendingPayments} from "@/lib/admin/payments";
 import {requireOwnerPage} from "@/lib/auth/page-access";
+import {requireOrganization} from "@/lib/db/access";
 import {listPayments} from "@/lib/db/owner";
 
 export default async function Payments() {
   const userId = await requireOwnerPage();
+  await refreshDueStatuses((await requireOrganization(userId)).organizationId);
   const [{membership, rows}, pending] = await Promise.all([listPayments(userId), listPendingPayments(userId)]);
   const done = rows.filter(p => p.status !== "pending");
   const month = new Date().toISOString().slice(0, 7);

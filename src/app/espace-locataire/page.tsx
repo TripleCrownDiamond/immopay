@@ -2,10 +2,11 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import {TenantShell} from "@/components/tenant-shell";
 import {CopyId} from "@/components/tenant/copy-id";
+import {extendTenantDues} from "@/lib/admin/leases";
 import {requireTenantPage} from "@/lib/auth/page-access";
 import {getTenantHome} from "@/lib/db/tenant";
 const money=(v:number)=>`${new Intl.NumberFormat("fr-FR").format(v)} F`;
-export default async function TenantHome(){const userId=await requireTenantPage();const {profile,rentals,receipts,currentDue,summary}=await getTenantHome(userId);const current=rentals.find(r=>!r.to)??rentals[0];return <TenantShell>
+export default async function TenantHome(){const userId=await requireTenantPage();await extendTenantDues(userId);const {profile,rentals,receipts,currentDue,summary}=await getTenantHome(userId);const current=rentals.find(r=>!r.to)??rentals[0];return <TenantShell>
   <p className="text-sm text-slate-500">{current?`${current.unit} · ${current.landlord}`:"Mon espace locataire"}</p><h1 className="text-2xl font-bold sm:text-3xl">Bonjour {profile.fullName.split(" ")[0]}</h1>
   <div className="mt-6 grid gap-5 lg:grid-cols-[1.3fr_1fr]"><section className="rounded-3xl bg-brand-blue p-6 text-white"><p className="text-sm opacity-80">Loyer en attente {currentDue?`· ${currentDue.period}`:""}</p>{currentDue?<><p className="mt-2 text-4xl font-extrabold">{money(currentDue.amount-currentDue.paid)}</p><p className="mt-4 text-sm">{money(currentDue.paid)} déjà payés · échéance {currentDue.dueOn}</p></>:<p className="mt-2 text-xl font-semibold">Aucune échéance ouverte</p>}<Link href="/espace-locataire/declarer" className="mt-6 flex min-h-11 items-center justify-center rounded-xl bg-white px-4 text-sm font-bold text-brand-blue hover:bg-brand-mist">Payé par virement ou en banque ? Déclarer le paiement</Link><p className="mt-3 text-xs opacity-80">Le paiement en ligne Mobile Money arrive bientôt.</p></section>
   <section className="rounded-3xl border border-brand-line bg-white p-6"><h2 className="font-bold">Mon identifiant ImmoPay</h2><p className="mt-1 text-sm text-slate-500">Votre référence personnelle.</p>{profile.immopayId?<CopyId id={profile.immopayId}/>:<p className="mt-4 text-slate-500">Aucun identifiant attribué.</p>}</section></div>

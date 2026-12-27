@@ -3,6 +3,7 @@ import {Landmark, Smartphone} from "lucide-react";
 import {TenantShell} from "@/components/tenant-shell";
 import {DeclareForm} from "@/components/tenant/declare-form";
 import {StatusBadge, money} from "@/components/admin/ui";
+import {extendTenantDues} from "@/lib/admin/leases";
 import {METHOD_LABELS} from "@/lib/admin/methods";
 import {getTenantPaymentStatus, getTenantPayoutAccounts} from "@/lib/admin/payments";
 import {requireTenantPage} from "@/lib/auth/page-access";
@@ -10,6 +11,7 @@ import {getTenantCurrentDue} from "@/lib/db/tenant";
 
 export default async function Page() {
   const userId = await requireTenantPage();
+  await extendTenantDues(userId);
   const [due, accounts, declared] = await Promise.all([getTenantCurrentDue(userId), getTenantPayoutAccounts(userId), getTenantPaymentStatus(userId)]);
   const remaining = due ? due.amount - due.paid : 0;
   return <TenantShell>

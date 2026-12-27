@@ -3,12 +3,15 @@ import {Download} from "lucide-react";
 import {AppShell} from "@/components/app-shell";
 import {CollectionChart} from "@/components/admin/collection-chart";
 import {Card, PageHeader, money} from "@/components/admin/ui";
+import {refreshDueStatuses} from "@/lib/admin/leases";
 import {METHOD_LABELS} from "@/lib/admin/methods";
 import {getReports} from "@/lib/admin/reports";
 import {requireOwnerPage} from "@/lib/auth/page-access";
+import {requireOrganization} from "@/lib/db/access";
 
 export default async function Reports() {
   const userId = await requireOwnerPage();
+  await refreshDueStatuses((await requireOrganization(userId)).organizationId);
   const {membership, monthly, properties, arrears, methods} = await getReports(userId);
   const expected = monthly.reduce((s, m) => s + m.expected, 0), collected = monthly.reduce((s, m) => s + m.collected, 0);
   const units = properties.reduce((n, p) => n + p.units, 0), occupied = properties.reduce((n, p) => n + p.occupied, 0);

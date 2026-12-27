@@ -83,8 +83,41 @@ export async function endLease(userId: string, leaseId: string, input: Record<st
   }
 }
 
-/** Recomputes statuses of open dues (overdue as dates pass). Cheap enough to run on page load. */
-export async function refreshDueStatuses(organizationId: string, db: Pick<Pool, "query"> = getPool()) {
+/**
+ * Keeps the dues of running leases 12 months ahead of today, each lease continuing from its last period.
+ * A fixed-term lease stops at its end date. There is no scheduled job, so this runs on page load.
+ */
+export async function extendDues(organizationId: string, db: Pool = getPool()) {
+  const toExtend = `FROM leases l JOIN LATERAL (SELECT max(period_end) AS period_end FROM rent_dues WHERE lease_id=l.id) last ON last.period_end IS NOT NULL
+    WHERE l.organization_id=$1 AND l.active AND last.period_end<CURRENT_DATE+interval '12 months' AND (l.ends_on IS NULL OR last.period_end<l.ends_on)`;
+  if (!(await db.query(`SELECT 1 ${toExtend} LIMIT 1`, [organizationId])).rows[0]) return;
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    // The lock keeps a lease from being ended meanwhile; a lease already locked is left to the other request.
+    const leases = await client.query(`SELECT l.id, l.rent_amount::text AS rent, l.due_day AS "dueDay", to_char(last.period_end+1,'YYYY-MM-DD') AS "startsOn",
+        to_char(LEAST(l.ends_on,CURRENT_DATE+interval '12 months'),'YYYY-MM-DD') AS "endsOn" ${toExtend} FOR UPDATE OF l SKIP LOCKED`, [organizationId]);
+    // "endsOn" is the limit here, so the horizon only has to be far enough.
+    for (const lease of leases.rows) await insertDues(client, organizationId, {...lease, rent: Number(lease.rent)}, 1200);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/** Same for the leases of a tenant, whose landlords may not have opened ImmoPay for a while. */
+export async function extendTenantDues(userId: string, db: Pool = getPool()) {
+  const result = await db.query(`SELECT DISTINCT l.organization_id AS id FROM leases l
+    JOIN tenants t ON t.id=l.tenant_id AND t.organization_id=l.organization_id WHERE t.auth_user_id=$1 AND l.active`, [userId]);
+  for (const {id} of result.rows) await extendDues(id, db);
+}
+
+/** Adds the missing dues, then recomputes statuses of open dues (overdue as dates pass). Cheap enough to run on page load. */
+export async function refreshDueStatuses(organizationId: string, db: Pool = getPool()) {
+  await extendDues(organizationId, db);
   await db.query(`UPDATE rent_dues SET status = CASE
       WHEN amount_paid>=amount_expected THEN 'paid'
       WHEN amount_paid>0 THEN 'partial'
