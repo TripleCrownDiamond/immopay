@@ -19,7 +19,7 @@ describe("dues of running leases", () => {
         [owner, `${owner}@example.test`, tenantUser, `${tenantUser}@example.test`]);
       org = (await db.query("INSERT INTO organizations(name,kind,created_by_auth_user_id) VALUES('Org Test','owner',$1) RETURNING id", [owner])).rows[0].id;
       await db.query("INSERT INTO organization_members(organization_id,auth_user_id,role) VALUES($1,$2,'owner')", [org, owner]);
-      const building = await createProperty(owner, {name: "Résidence Test", type: "Immeuble", units: ["A1", "A2", "A3"]}, db);
+      const building = await createProperty(owner, {name: "Résidence Test", type: "Immeuble", units: ["A1", "A2", "A3", "A4"]}, db);
       const tenant = await createTenant(owner, {fullName: "Awa Locataire", email: `awa-${owner}@example.test`}, db);
       await db.query("UPDATE tenants SET auth_user_id=$1 WHERE id=$2", [tenantUser, tenant.id]);
       const units = (await getProperty(owner, building.id, db)).units;
@@ -42,6 +42,17 @@ describe("dues of running leases", () => {
       // A fixed-term lease stops at its end date, an ended lease gets nothing new.
       expect((await dues(fixed.id)).at(-1).to).toBe(lastOfMonth(3));
       expect((await dues(ended.id)).at(-1).to).toBe(lastOfMonth(-3));
+
+      // A lease started on 31 January gets every month, also when it continues from 28 February.
+      const year = new Date().getUTCFullYear() - 1;
+      const late = await createLease(owner, {unitId: units[3].id, tenantId: tenant.id, rentAmount: 50000, dueDay: 5, startsOn: `${year}-01-31`}, db);
+      const created = await dues(late.id);
+      expect(created[1].from.slice(0, 7)).toBe(`${year}-02`);
+      await db.query("DELETE FROM rent_dues WHERE lease_id=$1 AND period_start>=$2", [late.id, `${year}-03-01`]);
+      await refreshDueStatuses(org, db);
+      const extended = await dues(late.id);
+      expect(extended[2].from).toBe(`${year}-03-31`);
+      expect(extended.slice(0, created.length)).toEqual(created.slice(0, extended.length));
 
       // Opening pages again, even at the same time, adds nothing.
       await Promise.all([refreshDueStatuses(org, db), refreshDueStatuses(org, db)]);

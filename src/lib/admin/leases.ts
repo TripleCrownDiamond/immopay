@@ -14,8 +14,8 @@ export function dueStatus(expected: number, paid: number, dueOn: string, today =
   return Date.parse(dueOn) - Date.parse(today) <= 10 * DAY ? "due" : "upcoming";
 }
 
-async function insertDues(client: PoolClient, organizationId: string, lease: {id: string; rent: number; dueDay: number; startsOn: string; endsOn: string | null}, horizonMonths: number) {
-  const dues = generateRentDues({id: lease.id, rentAmount: lease.rent, recurringCharges: 0, frequency: "monthly", dueDay: lease.dueDay, startsOn: lease.startsOn, endsOn: lease.endsOn ?? undefined}, horizonMonths);
+async function insertDues(client: PoolClient, organizationId: string, lease: {id: string; rent: number; dueDay: number; startsOn: string; endsOn: string | null; anchorDay?: number}, horizonMonths: number) {
+  const dues = generateRentDues({id: lease.id, rentAmount: lease.rent, recurringCharges: 0, frequency: "monthly", dueDay: lease.dueDay, startsOn: lease.startsOn, endsOn: lease.endsOn ?? undefined, anchorDay: lease.anchorDay}, horizonMonths);
   const r = await client.query(`INSERT INTO rent_dues(organization_id,lease_id,period_start,period_end,due_on,amount_expected,amount_paid,status)
     SELECT $1,$2,s,e,d,a,0,st FROM unnest($3::date[],$4::date[],$5::date[],$6::bigint[],$7::text[]) AS x(s,e,d,a,st)
     ON CONFLICT (lease_id,period_start,period_end) DO NOTHING`,
@@ -95,7 +95,8 @@ export async function extendDues(organizationId: string, db: Pool = getPool()) {
   try {
     await client.query("BEGIN");
     // The lock keeps a lease from being ended meanwhile; a lease already locked is left to the other request.
-    const leases = await client.query(`SELECT l.id, l.rent_amount::text AS rent, l.due_day AS "dueDay", to_char(last.period_end+1,'YYYY-MM-DD') AS "startsOn",
+    const leases = await client.query(`SELECT l.id, l.rent_amount::text AS rent, l.due_day AS "dueDay", extract(day FROM l.starts_on)::int AS "anchorDay",
+        to_char(last.period_end+1,'YYYY-MM-DD') AS "startsOn",
         to_char(LEAST(l.ends_on,CURRENT_DATE+interval '12 months'),'YYYY-MM-DD') AS "endsOn" ${toExtend} FOR UPDATE OF l SKIP LOCKED`, [organizationId]);
     // "endsOn" is the limit here, so the horizon only has to be far enough.
     for (const lease of leases.rows) await insertDues(client, organizationId, {...lease, rent: Number(lease.rent)}, 1200);
