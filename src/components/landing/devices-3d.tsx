@@ -107,8 +107,8 @@ export function HeroDevices3D({className=""}:{className?:string}){
   const hero=useRef<THREE.Group>(null);
   // FitCamera frames the devices to fill the canvas at any size, with a small margin so nothing is cut.
   return <Stage className={className} camera={{position:[-.5,3.4,14],fov:30}} overlay={<>
-    <Toast className="left-[38%] top-[3%] hidden sm:block" icon={MessageCircle} color="#25D366" app="WhatsApp" title="Rappel envoyé à Paul A." body="44 000 F à régler avant le 05/11" delay="1.1s"/>
-    <Toast className="bottom-[15%] left-[7%] hidden sm:block" icon={CircleCheck} color="#10C978" app="ImmoPay" title="Paiement reçu : 110 000 F" body="Via MTN MoMo · quittance envoyée" delay="1.7s"/>
+    <Toast className="left-[38%] top-[3%] hidden sm:block" icon={MessageCircle} color="#1557FF" app="ImmoPay" title="Rappel prêt pour Paul A." body="À envoyer par WhatsApp ou e-mail" delay="1.1s"/>
+    <Toast className="bottom-[15%] left-[7%] hidden sm:block" icon={CircleCheck} color="#10C978" app="ImmoPay" title="Paiement noté : 110 000 F" body="Quittance disponible" delay="1.7s"/>
   </>}>
     <Parallax amount={.025}>
       <group ref={hero}>

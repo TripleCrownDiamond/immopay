@@ -1,33 +1,32 @@
-import {BadgeCheck,Bell,BellRing,Building2,Calculator,ChartColumn,FileCheck2,FolderArchive,History,Landmark,PhoneOff,Receipt,ShieldCheck,Smartphone,UserRoundSearch,Users,Wallet,type LucideIcon} from "lucide-react";
+import {BadgeCheck,Bell,BellRing,Building2,CalendarDays,ChartColumn,FileCheck2,FolderArchive,History,Landmark,PhoneOff,Receipt,ShieldCheck,Smartphone,Users,Wallet,type LucideIcon} from "lucide-react";
 
 type Benefit=[LucideIcon,string,string];
 type Audience="owners"|"agencies"|"tenants";
 
 const benefits:Record<Audience,Benefit[]>={
   owners:[
-    [Building2,"Une mise en place rapide","Ajoutez vos biens et vos locataires, puis planifiez les échéances selon vos contrats."],
-    [Bell,"Plus de relances à faire","Vos locataires reçoivent des rappels automatiques avant et après l’échéance."],
-    [Wallet,"Encaissez sans vous déplacer","Mobile Money, carte bancaire, ou virement et dépôt en banque déclarés avec une preuve."],
-    [FileCheck2,"Quittances automatiques","Chaque paiement confirmé génère une quittance vérifiable, envoyée au locataire."],
+    [Building2,"Une mise en place rapide","Ajoutez vos biens, vos locataires et vos baux. Les échéances se créent à partir du bail, un an à l’avance."],
+    [Bell,"Des rappels déjà écrits","ImmoPay repère les loyers à relancer et prépare le message. Vous l’envoyez par WhatsApp ou par e-mail."],
+    [Wallet,"Chaque loyer reçu est noté","Espèces, virement, dépôt en banque, chèque ou Mobile Money : notez le paiement, ou confirmez celui du locataire."],
+    [FileCheck2,"Quittances automatiques","Dès qu’une échéance est entièrement payée, la quittance est créée avec son code QR."],
     [ChartColumn,"Une vision claire, tout de suite","Suivez les paiements, les impayés et vos revenus depuis un seul tableau de bord."],
-    [UserRoundSearch,"Des locataires plus fiables","Consultez l’historique de paiement d’un futur locataire, avec son accord."],
-    [FolderArchive,"Tous vos documents au même endroit","Retrouvez l’historique et exportez des rapports clairs pour votre comptable."],
+    [FolderArchive,"Un historique à exporter","Retrouvez vos quittances et exportez les paiements des 12 derniers mois pour votre comptable."],
   ],
   agencies:[
-    [Building2,"Tous vos mandants au même endroit","Chaque propriétaire client a ses biens, ses locataires et ses comptes séparés."],
-    [Users,"Votre équipe, avec des rôles","Gestionnaires, comptables et agents accèdent à ce qui les concerne."],
-    [ChartColumn,"Un rapport par propriétaire","Encaissements, impayés et historique, prêts à envoyer à chaque client."],
-    [Calculator,"Reversements calculés","Loyers encaissés moins vos honoraires : le montant à reverser est prêt."],
-    [BadgeCheck,"Quittances à votre logo","Vos locataires reçoivent des documents à l’image de votre agence."],
-    [PhoneOff,"Moins d’appels à gérer","Locataires et propriétaires suivent leurs paiements en ligne, sans vous appeler."],
+    [Building2,"Tous vos biens au même endroit","Biens, logements, locataires et baux sont réunis dans l’espace de l’agence."],
+    [Users,"Votre équipe avec vous","Invitez vos gestionnaires avec un lien personnel. Ils travaillent dans le même espace."],
+    [ChartColumn,"Des rapports par bien","Occupation et retards de chaque bien, loyers reçus mois par mois."],
+    [BellRing,"Les retards en un coup d’œil","La liste des locataires à relancer, avec un message prêt à envoyer."],
+    [BadgeCheck,"Quittances au nom de l’agence","Le nom de votre agence figure sur chaque quittance."],
+    [PhoneOff,"Moins d’appels à gérer","Les locataires voient leurs échéances et leurs quittances en ligne."],
   ],
   tenants:[
-    [Receipt,"Votre quittance tout de suite","Elle devient disponible dès que votre paiement est confirmé."],
-    [Smartphone,"Payez depuis votre téléphone","Mobile Money ou carte, à toute heure, sans vous déplacer."],
-    [Landmark,"Payé à la banque ? Envoyez la preuve","Photo du bordereau ou de l’avis de virement : la quittance suit dès validation."],
-    [BellRing,"Un rappel avant chaque échéance","Gardez vos échéances en vue et évitez les oublis."],
-    [History,"Toutes vos quittances réunies","Même celles de vos anciens logements, disponibles à tout moment."],
-    [ShieldCheck,"Un historique partagé avec votre accord","Prouvez votre sérieux à un prochain propriétaire seulement si vous le souhaitez."],
+    [Receipt,"Votre quittance sans attendre","Elle est disponible dès que votre propriétaire confirme un loyer entièrement payé."],
+    [Landmark,"Payé à la banque ? Déclarez-le","Montant, date et référence : votre propriétaire vérifie et confirme."],
+    [Smartphone,"Où payer, clairement","Les coordonnées données par votre propriétaire s’affichent dans votre espace."],
+    [CalendarDays,"Votre échéance en vue","Le reste à payer et la date limite s’affichent dès l’accueil."],
+    [History,"Toutes vos quittances réunies","Même celles de vos anciens logements gérés avec ImmoPay."],
+    [ShieldCheck,"Un compte protégé","Ajoutez un second code à votre mot de passe, par e-mail ou avec une application."],
   ],
 };
 

@@ -33,8 +33,8 @@ const SCENES:Record<Variant,{specs:Spec[];ground:[number,number];trees:[number,n
     {x:1.5,z:-1.2,w:2.2,d:1.8,floors:5,cols:[3,2],accent:true},
     {x:.6,z:1.7,w:1.8,d:1.3,floors:3,cols:[2,2]},
   ],trees:[[2.4,.9,1],[3.3,1.8,.8],[-3.3,1.6,1.1],[-.9,2.1,.7],[3.4,-2.6,.9]]},
-  // One building per landlord client of the agency, each with its colour tag.
-  agency:{ground:[11.5,8.6],label:"Quartier en 3D : les immeubles de plusieurs propriétaires gérés par une agence",specs:[
+  // The buildings an agency manages, each with its colour tag.
+  agency:{ground:[11.5,8.6],label:"Quartier en 3D : les immeubles gérés par une agence",specs:[
     {x:-3.6,z:-1.9,w:2,d:1.8,floors:6,cols:[3,2],tag:"#1557FF",label:"SCI Les Palmiers · 14 lots"},
     {x:-.5,z:-2.4,w:2.2,d:1.6,floors:8,cols:[3,2],tag:"#10C978",label:"M. Houngbédji · 9 lots"},
     {x:2.9,z:-1.7,w:1.9,d:1.8,floors:4,cols:[2,2],tag:"#F59E0B",label:"Mme Dossou · 6 lots"},
