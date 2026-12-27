@@ -32,14 +32,15 @@ export function EmptyState({icon: Icon, title, text, action}: {icon: LucideIcon;
 
 const TONES: Record<string, string> = {
   paid: "bg-emerald-50 text-emerald-700", partial: "bg-amber-50 text-amber-700", overdue: "bg-rose-50 text-rose-700",
-  due: "bg-blue-50 text-brand-blue", upcoming: "bg-slate-100 text-slate-600", cancelled: "bg-slate-100 text-slate-500",
+  up_to_date: "bg-emerald-50 text-emerald-700", due: "bg-blue-50 text-brand-blue", upcoming: "bg-slate-100 text-slate-600", cancelled: "bg-slate-100 text-slate-500",
   pending: "bg-amber-50 text-amber-700", rejected: "bg-rose-50 text-rose-700", failed: "bg-rose-50 text-rose-700", refunded: "bg-slate-100 text-slate-600",
   occupied: "bg-emerald-50 text-emerald-700", vacant: "bg-slate-100 text-slate-600", notice: "bg-amber-50 text-amber-700", arrears: "bg-rose-50 text-rose-700",
 };
 const UNIT_LABELS: Record<string, string> = {occupied: "Occupé", vacant: "Libre", notice: "Préavis", arrears: "Impayés"};
+const TENANT_LABELS: Record<string, string> = {overdue: "En retard", partial: "Payé en partie", due: "À payer", up_to_date: "À jour"};
 
-export function StatusBadge({status, kind = "due"}: {status: string; kind?: "due" | "payment" | "unit"}) {
-  const label = (kind === "payment" ? PAYMENT_STATUS_LABELS : kind === "unit" ? UNIT_LABELS : DUE_STATUS_LABELS)[status] ?? status;
+export function StatusBadge({status, kind = "due"}: {status: string; kind?: "due" | "payment" | "unit" | "tenant"}) {
+  const label = (kind === "payment" ? PAYMENT_STATUS_LABELS : kind === "unit" ? UNIT_LABELS : kind === "tenant" ? TENANT_LABELS : DUE_STATUS_LABELS)[status] ?? status;
   return <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold ${TONES[status] ?? "bg-slate-100 text-slate-600"}`}>{label}</span>;
 }
 

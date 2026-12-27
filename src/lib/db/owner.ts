@@ -34,15 +34,20 @@ export async function listProperties(userId: string, organizationId?: string, db
   return {membership, rows: result.rows as {id: string; name: string; type: string; address: string | null; units: number; occupied: number}[]};
 }
 
+/** Tenants with what they owe today, over all their leases here. Late comes first, even when partly paid. */
 export async function listTenants(userId: string, organizationId?: string, db: Queryable = getPool()) {
   const membership = await requireOrganization(userId, organizationId, db);
   const result = await db.query(`SELECT t.id, t.full_name AS name, t.email, t.auth_user_id AS "authUserId", u.name AS unit,
-    COALESCE(d.status,'none') AS status
+    CASE WHEN d.late THEN 'overdue' WHEN d.partial THEN 'partial' WHEN d.soon THEN 'due' WHEN d.total>0 THEN 'up_to_date' ELSE 'none' END AS status
     FROM tenants t
     LEFT JOIN LATERAL (SELECT l.id,l.unit_id FROM leases l
       WHERE l.tenant_id=t.id AND l.organization_id=t.organization_id ORDER BY l.active DESC,l.starts_on DESC LIMIT 1) l ON true
     LEFT JOIN units u ON u.id=l.unit_id AND u.organization_id=t.organization_id
-    LEFT JOIN LATERAL (SELECT status FROM rent_dues d WHERE d.lease_id=l.id ORDER BY d.due_on DESC LIMIT 1) d ON true
+    LEFT JOIN LATERAL (SELECT count(*) AS total, bool_or(r.amount_paid<r.amount_expected AND r.due_on<CURRENT_DATE) AS late,
+        bool_or(r.amount_paid>0 AND r.amount_paid<r.amount_expected) AS partial,
+        bool_or(r.amount_paid<r.amount_expected AND r.due_on<=CURRENT_DATE+10) AS soon
+      FROM rent_dues r JOIN leases rl ON rl.id=r.lease_id AND rl.organization_id=r.organization_id
+      WHERE rl.tenant_id=t.id AND rl.organization_id=t.organization_id AND r.status<>'cancelled') d ON true
     WHERE t.organization_id=$1 ORDER BY t.full_name`, [membership.organizationId]);
   return {membership, rows: result.rows as {id: string; name: string; email: string | null; authUserId: string | null; unit: string | null; status: string}[]};
 }
