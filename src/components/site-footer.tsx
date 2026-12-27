@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-// Legal pages are linked now and will be written later.
 const columns=[
   ["Produit",[["/#avantages","Avantages"],["/#agences","Agences immobilières"],["/#locataires","Espace locataire"],["/#pricing","Tarifs"],["/#faq","Questions fréquentes"]]],
   ["Compte",[["/login","Se connecter"],["/signup","Créer un compte"],["/espace-locataire","Accès locataire"]]],
