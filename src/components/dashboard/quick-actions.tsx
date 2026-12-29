@@ -1,11 +1,10 @@
 import Link from "next/link";
-import {ArrowUpRight, Building2, FileSignature, UserPlus, Wallet} from "lucide-react";
+import {ArrowUpRight, Building2, CreditCard, UserPlus} from "lucide-react";
 
 const actions = [
-  {href:"/payments/new",label:"Enregistrer un paiement",icon:Wallet,primary:true},
-  {href:"/tenants/new",label:"Ajouter un locataire",icon:UserPlus,primary:false},
-  {href:"/leases/new",label:"Créer un bail",icon:FileSignature,primary:false},
-  {href:"/properties/new",label:"Ajouter un bien",icon:Building2,primary:false},
+  {href:"/tenants/new",label:"Ajouter un locataire",icon:UserPlus,primary:true},
+  {href:"/properties",label:"Voir mes biens",icon:Building2,primary:false},
+  {href:"/payments",label:"Voir les paiements",icon:CreditCard,primary:false},
 ] as const;
 
 export function QuickActions() {

@@ -49,8 +49,8 @@ export async function listTenants(userId: string, organizationId?: string, db: Q
 
 export async function listDues(userId: string, organizationId?: string, db: Queryable = getPool()) {
   const membership = await requireOrganization(userId, organizationId, db);
-  const result = await db.query(`SELECT d.id, to_char(d.due_on,'DD/MM/YYYY') AS "dueOn", to_char(d.period_start,'TMMonth YYYY') AS period,
-    t.id AS "tenantId", t.full_name AS tenant, u.name AS unit, d.amount_expected::text AS expected,
+  const result = await db.query(`SELECT d.id, to_char(d.due_on,'DD/MM/YYYY') AS "dueOn",
+    t.full_name AS tenant, u.name AS unit, d.amount_expected::text AS expected,
     d.amount_paid::text AS paid, d.status
     FROM rent_dues d JOIN leases l ON l.id=d.lease_id AND l.organization_id=d.organization_id
     JOIN tenants t ON t.id=l.tenant_id AND t.organization_id=l.organization_id
@@ -62,7 +62,7 @@ export async function listDues(userId: string, organizationId?: string, db: Quer
 export async function listPayments(userId: string, organizationId?: string, db: Queryable = getPool()) {
   const membership = await requireOrganization(userId, organizationId, db);
   const result = await db.query(`SELECT p.id, t.full_name AS tenant, u.name AS unit,
-    p.amount::text AS amount, p.method, p.status, p.bank_reference AS reference, p.rejection_reason AS "rejectionReason",
+    p.amount::text AS amount, p.method, p.status,
     CASE WHEN p.paid_at IS NULL THEN NULL ELSE to_char(p.paid_at AT TIME ZONE 'UTC','DD/MM/YYYY') END AS "paidOn"
     FROM payments p JOIN tenants t ON t.id=p.tenant_id AND t.organization_id=p.organization_id
     LEFT JOIN LATERAL (SELECT l.unit_id FROM leases l WHERE l.tenant_id=t.id AND l.organization_id=t.organization_id

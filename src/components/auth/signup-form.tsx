@@ -64,6 +64,6 @@ export function SignupForm() {
     {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 sm:col-span-2">{error}</p>}
     {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700 sm:col-span-2">{notice}</p>}
     {notice && <Link href="/login" className="text-sm font-semibold text-brand-blue sm:col-span-2">Se connecter</Link>}
-    <button disabled={pending} className="rounded-xl bg-brand-blue p-3.5 font-semibold text-white disabled:opacity-60 sm:col-span-2">{pending ? "Création…" : sessionEmail ? "Terminer mon espace" : "Créer mon compte"}</button>
+    <button disabled={pending} className="rounded-xl bg-indigo-600 p-3.5 font-semibold text-white disabled:opacity-60 sm:col-span-2">{pending ? "Création…" : sessionEmail ? "Terminer mon espace" : "Créer mon compte"}</button>
   </form>;
 }
