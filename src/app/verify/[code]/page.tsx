@@ -6,7 +6,7 @@ export default async function Verify({params}:{params:Promise<{code:string}>}){
     to_char(issued_at AT TIME ZONE 'UTC','DD/MM/YYYY') AS "issuedOn"
     FROM receipts WHERE public_code=$1 LIMIT 1`,[clean]):{rows:[]};
   const receipt=result.rows[0] as {code:string;amount:string;issuedOn:string}|undefined;
-  return <main className="grid min-h-screen place-items-center bg-[#F6F7FA] p-5"><section className="w-full max-w-md rounded-3xl bg-white p-7 text-center shadow-sm"><img src="/brand/immopay-logo.png" alt="ImmoPay" className="inline-block h-7 w-auto"/>
+  return <main className="grid min-h-screen place-items-center bg-[#F6F7FA] p-5"><section className="w-full max-w-md rounded-3xl bg-white p-7 text-center shadow-sm"><img src="/brand/immopay-logo.png" alt="ImmoPay" className="inline-block h-9 w-auto"/>
     <div className={`mx-auto mt-8 grid h-16 w-16 place-items-center rounded-full text-3xl ${receipt?"bg-emerald-50 text-emerald-600":"bg-amber-50 text-amber-600"}`}>{receipt?"✓":"?"}</div>
     <h1 className="mt-5 text-2xl font-bold">{receipt?"Quittance authentique":"Quittance introuvable"}</h1>
     <p className="mt-2 text-sm text-slate-500">{receipt?"Cette quittance est enregistrée par ImmoPay.":"Aucune quittance ne correspond à cette référence."}</p>
